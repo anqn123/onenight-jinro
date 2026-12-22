@@ -144,6 +144,15 @@ details h3{font-size:22px;margin:18px 0 6px}
 </main>
 
 <script>
+/* 古いブラウザでも動く書き方：本体が動かなかったときに原因を画面に出す */
+(function(){
+ function show(msg){var a=document.getElementById('app');if(!a)return;
+  a.innerHTML='<h2 style="font-size:24px">表示できませんでした</h2><p style="color:#ff8a7a;overflow-wrap:anywhere">'+String(msg).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</p><p class="warn" style="overflow-wrap:anywhere">'+navigator.userAgent.replace(/[&<>]/g,'')+'</p><p>この画面のスクリーンショットを送ってください。</p>';}
+ window.onerror=function(m,s,l){show('エラー：'+m+'（'+l+'行目）');};
+ setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.replace(/\s/g,''))show('ゲーム部分が起動しませんでした');},3000);
+})();
+</script>
+<script>
 {
 const R={
  wolf:{n:'人狼',g:'狼',c:'#c43b3b',t:'wolf',d:'夜に仲間の人狼とキーワードを確認します。1人だけなら中央のカードを1枚見られます。処刑されなければ勝ち。'},
