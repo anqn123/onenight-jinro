@@ -12,16 +12,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>ワンナイト人狼</title>
-<meta name="claude:search" content="スマホ1台を順番に回して遊ぶワンナイト人狼の進行アプリ。3〜8人で役職を配り、夜の行動、人狼へのキーワード配布、話し合いタイマー、指さし投票の入力、勝敗判定までを自動で進める。夜空と月をモチーフにした暗い画面。人狼ゲーム、ソーシャルディダクション、パーティーゲーム。">
+<meta name="claude:search" content="スマホ1台を順番に回して遊ぶワンナイト人狼（One Night Werewolf）の進行アプリ。日本語と英語を切り替えられる。3〜8人で役職を配り、夜の行動、人狼へのキーワード配布、話し合いタイマー、指さし投票の入力、勝敗判定までを自動で進める。夜空と月をモチーフにした暗い画面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#121833;--bg2:#1b2347;--card:#222b55;--ink:#efe8d6;--dim:#a9a8bf;--moon:#f2c14e;--blood:#c43b3b;--line:#34407a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
-button{user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
 h1,h2,h3,.g{font-family:"Zen Antique",serif;font-weight:400;line-height:1.1}
-button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -30,23 +29,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <style>
 header{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 0%,#2a3670 0%,var(--bg) 60%);padding:calc(40px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 28px calc(16px + env(safe-area-inset-left))}
 header .in{max-width:720px;margin:auto;position:relative}
-header h1{font-size:clamp(38px,8vw,52px);margin:0 0 8px}
-header p{margin:0;color:var(--dim)}
-.moon{position:absolute;right:-30px;top:-40px;width:200px;opacity:.95}
+header h1{font-size:clamp(36px,8vw,52px);margin:0 0 8px;padding-right:96px}
+header p{margin:0;color:var(--dim);position:relative}
+.moon{position:absolute;right:-30px;top:-62px;width:130px;opacity:.95}
+@media(min-width:700px){.moon{width:200px;right:-30px;top:-40px}header p{padding-right:150px}}
 .stars{position:absolute;inset:0;pointer-events:none}
+.lang{position:absolute;right:0;top:-30px;z-index:2;min-height:44px;padding:6px 14px;border-radius:99px;border:1px solid #fff5;background:#121833cc;font-size:14px;font-weight:700}
 </style>
 <header>
 <svg class="stars" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><g fill="#efe8d6"><circle cx="30" cy="20" r="1"/><circle cx="90" cy="60" r="1.4"/><circle cx="150" cy="18" r=".9"/><circle cx="210" cy="80" r="1.1"/><circle cx="60" cy="120" r=".8"/><circle cx="260" cy="30" r="1.3"/><circle cx="180" cy="130" r=".9"/><circle cx="120" cy="100" r="1"/></g></svg>
 <div class="in">
 <svg class="moon" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="mg" cx="40%" cy="40%"><stop offset="0" stop-color="#fff4cf"/><stop offset="1" stop-color="#f2c14e"/></radialGradient></defs><circle cx="100" cy="100" r="70" fill="#f2c14e" opacity=".12"/><circle cx="100" cy="100" r="52" fill="url(#mg)"/><circle cx="82" cy="90" r="8" fill="#d9a63a" opacity=".5"/><circle cx="115" cy="118" r="11" fill="#d9a63a" opacity=".4"/><circle cx="118" cy="80" r="5" fill="#d9a63a" opacity=".45"/></svg>
-<h1>ワンナイト人狼</h1>
-<p>スマホ1台を順番に回して遊べます。人狼には、話し合いで必ず言わなければならないキーワードが配られます。</p>
+<button class="lang" id="lang" data-a="lang">English</button>
+<h1 id="ttl">ワンナイト人狼</h1>
+<p id="tag">スマホ1台を順番に回して遊べます。</p>
 </div>
 </header>
 
 <style>
 main{max-width:720px;margin:auto;padding:20px calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
-.quit{margin-top:22px;text-align:center}.quit .btn{font-size:14px;min-height:44px;background:none}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
 .panel h2{font-size:30px;margin:0 0 6px}
 .sub{color:var(--dim);margin:0 0 18px}
@@ -81,7 +82,7 @@ input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--ink);
 .kw{border:2px solid var(--blood);background:#3a1830;border-radius:14px;padding:14px 16px;margin:14px 0;text-align:center}
 .kw small{display:block;color:#f3b0a8;font-size:13px}
 .kw b{display:block;font-family:"Zen Antique",serif;font-size:clamp(28px,8vw,40px);font-weight:400;line-height:1.2;margin:4px 0;overflow-wrap:anywhere}
-.kw span{display:block;color:var(--ink);font-size:15px}
+.kw span{display:block;font-size:15px}
 .kw p{margin:8px 0 0;font-size:14px;color:#f3b0a8}
 .confirm{text-align:center}
 .confirm .who{font-family:"Zen Antique",serif;font-size:clamp(34px,9vw,48px);color:var(--moon);margin:14px 0 22px;overflow-wrap:anywhere}
@@ -96,7 +97,7 @@ input[type=text],select{width:100%;font:inherit;font-size:16px;color:var(--ink);
 .vr .row{gap:6px;margin-top:6px}
 .vr b{overflow-wrap:anywhere}
 .verdict{text-align:center;padding:10px 0 18px}
-.verdict h2{font-size:clamp(34px,7vw,48px)}
+.verdict h2{font-size:clamp(32px,7vw,48px)}
 table{width:100%;border-collapse:collapse;margin:8px 0 18px}
 th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px}
 th{color:var(--dim);font-weight:400;font-size:13px}
@@ -106,6 +107,7 @@ th{color:var(--dim);font-weight:400;font-size:13px}
 .prog{display:flex;gap:4px;margin-bottom:16px}
 .prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .prog i.d{background:var(--moon)}
+.quit{margin-top:22px;text-align:center}.quit .btn{font-size:14px;min-height:44px;background:none}
 details{margin-top:24px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:4px 18px}
 summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
 details h3{font-size:22px;margin:18px 0 6px}
@@ -113,149 +115,217 @@ details h3{font-size:22px;margin:18px 0 6px}
 </style>
 <main>
 <div id="app" class="panel" aria-live="polite"></div>
-
-<details>
-<summary>ルールと役職の説明</summary>
-<h3>流れ</h3>
-<ol>
-<li>人数＋2枚のカードをよく混ぜて1人1枚配ります。残った2枚は「中央のカード」として、誰のものでもない状態で伏せておかれます。</li>
-<li>夜：スマホを1人ずつ回します。名前の確認をしてから自分の役を見て、夜の行動をします。行動のない役も、ばれないように同じくらい画面を操作します。</li>
-<li>昼：タイマーの間、全員で話し合います。うそをついても構いません。</li>
-<li>投票：「せーの」で全員同時に、処刑したい人を指さします。スキップしたい人は真上を指します。誰が誰を指したかをアプリに入力します。</li>
-<li>最多得票の人が処刑されます（同数なら全員）。スキップが最多、またはスキップと同数のとき、誰も2票以上集めていないときは、誰も処刑されません。</li>
-</ol>
-<h3>キーワード</h3>
-<ul>
-<li>人狼には夜にキーワードが1つ配られます。話し合いの中で、必ずその言葉を口にしてください。人狼が2人いれば、別々の言葉になります。</li>
-<li>キーワードはカードに付いています。怪盗が人狼のカードを取ると、そのキーワードを知り、言う役目も引き継ぎます。元の人狼は入れ替わったことを知らないので、同じ言葉を言う人が2人出ることもあります。</li>
-<li>狂人はキーワードを知りません。</li>
-</ul>
-<h3>勝敗</h3>
-<ul>
-<li>プレイヤーの中に人狼がいる：人狼が1人でも処刑されたら村人陣営の勝ち。されなければ人狼陣営の勝ち。</li>
-<li>プレイヤーの中に人狼がいない：誰も処刑されなければ村人陣営の勝ち（平和村）。</li>
-<li>てるてるが処刑されたら、てるてるの勝ち。人狼陣営は負けになります。</li>
-<li>勝敗は夜が明けた時点の役（怪盗の交換後）で決まります。</li>
-</ul>
-<h3>役職</h3>
-<div id="roleHelp" class="roles"></div>
-<p class="warn">夜の行動は「人狼・狂人 → 占い師 → 怪盗」の順に処理されます。占い師や人狼が見るのは、怪盗が交換する前のカードです。</p>
-</details>
+<details><summary id="rsum">ルールと役職の説明</summary><div id="rules"></div></details>
 </main>
 
 <script>
-/* 古いブラウザでも動く書き方：本体が動かなかったときに原因を画面に出す */
+/* Old-browser-safe reporter: shows the cause on screen if the main script fails */
 (function(){
  function show(msg){var a=document.getElementById('app');if(!a)return;
-  a.innerHTML='<h2 style="font-size:24px">表示できませんでした</h2><p style="color:#ff8a7a;overflow-wrap:anywhere">'+String(msg).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</p><p class="warn" style="overflow-wrap:anywhere">'+navigator.userAgent.replace(/[&<>]/g,'')+'</p><p>この画面のスクリーンショットを送ってください。</p>';}
- window.onerror=function(m,s,l){show('エラー：'+m+'（'+l+'行目）');};
- setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.replace(/\s/g,''))show('ゲーム部分が起動しませんでした');},3000);
+  a.innerHTML='<h2 style="font-size:24px">表示できませんでした / Could not load</h2><p style="color:#ff8a7a;overflow-wrap:anywhere">'+String(msg).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})+'</p><p class="warn" style="overflow-wrap:anywhere">'+navigator.userAgent.replace(/[&<>]/g,'')+'</p><p>この画面のスクリーンショットを送ってください。<br>Please send a screenshot of this screen.</p>';}
+ window.onerror=function(m,s,l){show('Error: '+m+' (line '+l+')');};
+ setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.replace(/\s/g,''))show('The game did not start.');},3000);
 })();
 </script>
 <script>
 (function(){
 'use strict';
-const R={
- wolf:{n:'人狼',g:'狼',c:'#c43b3b',t:'wolf',d:'夜に仲間の人狼とキーワードを確認します。1人だけなら中央のカードを1枚見られます。処刑されなければ勝ち。'},
- madman:{n:'狂人',g:'狂',c:'#8e4fb5',t:'wolf',d:'人狼の味方をする人間。夜に誰が人狼かを知ります（キーワードは知りません）。人狼陣営が勝てば勝ち。'},
- seer:{n:'占い師',g:'占',c:'#3f7fd1',t:'village',d:'夜に誰か1人のカード、または中央のカード2枚を見られます。'},
- thief:{n:'怪盗',g:'盗',c:'#d48a2c',t:'village',d:'夜に誰か1人とカードを交換し、新しい役を確認できます。交換後の役の陣営になります。'},
- villager:{n:'村人',g:'村',c:'#4f9159',t:'village',d:'夜の行動はありません。話し合いで人狼を見つけましょう。'},
- tanner:{n:'てるてる',g:'吊',c:'#7d8391',t:'tanner',d:'自分が処刑されたら1人勝ち。'}
-};
-const ORDER=['wolf','madman','seer','thief','villager','tanner'];
-const TEAM={village:'村人陣営',wolf:'人狼陣営',tanner:'てるてる'};
 
-// キーワード：m=中級, h=上級, s=流行語（1.5倍出やすい）, r=読み・補足
-const W=[
- ...'前提 根拠 矛盾 仮説 消去法 多数決 第一印象 違和感 先入観 動機 信頼関係 妥協 逆算 誘導尋問 揚げ足 手のひら返し 黙秘 印象操作 白黒つける 情報戦 状況証拠 裏を取る 一貫性 温度差 本音と建前 損得勘定 想定外 決め手 揺さぶり 疑わしきは罰せず 合理的 主観 腑に落ちない ぶっちゃけ ここだけの話 誓って 結論から言うと 百歩譲って 言わせてもらうと 裏を返せば'.split(' ').map(w=>({w,lv:'m'})),
- ...'裁判 探偵 選挙 天気予報 宝くじ 将棋 ジャンケン 三国志 ブラックボックス ドミノ倒し 時限爆弾 綱渡り 迷路 タイムマシン 恐竜 陪審員 学級会 心霊写真 手品 椅子取りゲーム 伝言ゲーム 闇鍋 福袋 確定申告 記者会見 オークション 指名手配 早押しクイズ ババ抜き 籠城戦'.split(' ').map(w=>({w,lv:'h'})),
- {w:'gobsmacked',r:'ゴブスマックト／唖然とした',lv:'m',s:1},
- {w:'flabbergasted',r:'フラバーガステッド／びっくり仰天した',lv:'m',s:1},
- {w:'ethical',r:'エシカル／倫理的な',lv:'m',s:1},
- {w:'チョヌン',lv:'m',s:1},
- {w:'ちょっとね',r:'Pharhan風に',lv:'m',s:1},
- {w:'エセ',lv:'m',s:1},
- {w:'リアリズム',lv:'m',s:1},
- {w:'ジム',lv:'m',s:1},
- {w:'ostentatious',r:'オステンテイシャス／これ見よがしな',lv:'h',s:1},
- {w:'horrendous',r:'ホレンダス／ひどい、恐ろしい',lv:'h',s:1},
- {w:'対話が大事',lv:'h',s:1},
- {w:'コピン',r:'彼女のこと',lv:'h',s:1},
- {w:'エロガキ',lv:'h',s:1},
- {w:'囚人のジレンマ',lv:'h',s:1},
- {w:'原監督',lv:'h',s:1}
+/* ---------- Roles ---------- */
+const ORDER=['wolf','madman','seer','thief','villager','tanner'];
+const RC={wolf:'#c43b3b',madman:'#8e4fb5',seer:'#3f7fd1',thief:'#d48a2c',villager:'#4f9159',tanner:'#7d8391'};
+const RT={wolf:'wolf',madman:'wolf',seer:'village',thief:'village',villager:'village',tanner:'tanner'};
+const RN={
+ ja:{
+  wolf:['人狼','狼','夜に仲間の人狼とキーワードを確認します。1人だけなら中央のカードを1枚見られます。処刑されなければ勝ち。'],
+  madman:['狂人','狂','人狼の味方をする人間。夜に誰が人狼かを知ります（キーワードは知りません）。人狼陣営が勝てば勝ち。'],
+  seer:['占い師','占','夜に誰か1人のカード、または中央のカード2枚を見られます。'],
+  thief:['怪盗','盗','夜に誰か1人とカードを交換し、新しい役を確認できます。交換後の役の陣営になります。'],
+  villager:['村人','村','夜の行動はありません。話し合いで人狼を見つけましょう。'],
+  tanner:['てるてる','吊','自分が処刑されたら1人勝ち。']
+ },
+ en:{
+  wolf:['Werewolf','W','At night, see your fellow werewolves and your keyword. If you are alone, peek at one center card. You win if no werewolf is voted out.'],
+  madman:['Minion','M','A human on the werewolves\u2019 side. At night you learn who the werewolves are (but not their keywords). You win if the werewolves win.'],
+  seer:['Seer','S','At night, look at one player\u2019s card or both center cards.'],
+  thief:['Robber','R','At night, swap cards with another player and see your new role. You belong to the team of your new card.'],
+  villager:['Villager','V','No night action. Find the werewolves in the discussion.'],
+  tanner:['Tanner','T','You win alone if you are voted out.']
+ }
+};
+
+/* ---------- Keywords ----------
+   s = subtle (fits into a serious discussion), b = bold (needs an analogy or a detour)
+   hot = group slang, picked 1.5x more often (Japanese version only) */
+const WJ=[
+ ...'前提 根拠 矛盾 仮説 消去法 多数決 第一印象 違和感 先入観 動機 信頼関係 妥協 逆算 誘導尋問 揚げ足 手のひら返し 黙秘 印象操作 白黒つける 情報戦 状況証拠 裏を取る 一貫性 温度差 本音と建前 損得勘定 想定外 決め手 揺さぶり 疑わしきは罰せず 合理的 主観 腑に落ちない ぶっちゃけ ここだけの話 誓って 結論から言うと 百歩譲って 言わせてもらうと 裏を返せば'.split(' ').map(w=>({w,lv:'s'})),
+ ...'裁判 探偵 選挙 天気予報 宝くじ 将棋 ジャンケン 三国志 ブラックボックス ドミノ倒し 時限爆弾 綱渡り 迷路 タイムマシン 恐竜 陪審員 学級会 心霊写真 手品 椅子取りゲーム 伝言ゲーム 闇鍋 福袋 確定申告 記者会見 オークション 指名手配 早押しクイズ ババ抜き 籠城戦'.split(' ').map(w=>({w,lv:'b'})),
+ {w:'gobsmacked',r:'ゴブスマックト／唖然とした',lv:'s',hot:1},
+ {w:'flabbergasted',r:'フラバーガステッド／びっくり仰天した',lv:'s',hot:1},
+ {w:'ethical',r:'エシカル／倫理的な',lv:'s',hot:1},
+ {w:'チョヌン',lv:'s',hot:1},
+ {w:'ちょっとね',r:'Pharhan風に',lv:'s',hot:1},
+ {w:'エセ',lv:'s',hot:1},
+ {w:'リアリズム',lv:'s',hot:1},
+ {w:'ジム',lv:'s',hot:1},
+ {w:'ostentatious',r:'オステンテイシャス／これ見よがしな',lv:'b',hot:1},
+ {w:'horrendous',r:'ホレンダス／ひどい、恐ろしい',lv:'b',hot:1},
+ {w:'対話が大事',lv:'b',hot:1},
+ {w:'コピン',r:'彼女のこと',lv:'b',hot:1},
+ {w:'エロガキ',lv:'b',hot:1},
+ {w:'囚人のジレンマ',lv:'b',hot:1},
+ {w:'原監督',lv:'b',hot:1}
+];
+const WE=[
+ ...['red flag','plot twist','hear me out','to be fair','with all due respect',"devil's advocate",'gut feeling','smoking gun','benefit of the doubt','on the fence','double down','backpedal','for the record','between you and me','full disclosure','receipts','burden of proof','loophole','deal-breaker','rookie mistake','allegedly',"I'm just saying",'not gonna lie','respectfully','touch\u00e9','hot take','unpopular opinion','case closed','low-key','no cap','big if true','reading the room','mixed signals','throw under the bus','cover story','alibi','poker face','in hindsight','technically','plausible deniability'].map(w=>({w,lv:'s'})),
+ ...['NPC','speedrun','side quest','plot armor','skill issue','touch grass','main character energy','delulu','copium','Ohio','the floor is lava','group project','jury duty','escape room','reality show','soap opera','a magic trick','a heist movie','a used car salesman','flat earth',"Schr\u00f6dinger's cat",'Area 51','Bigfoot','the Bermuda Triangle','pineapple on pizza','IKEA instructions','Wi-Fi password','tax season','dad joke','fortune cookie','musical chairs','trust fall','Groundhog Day','a pyramid scheme','spelling bee'].map(w=>({w,lv:'b'}))
 ];
 const HIST=20;
 
+/* ---------- Text ---------- */
+const T={
+ja:{
+ title:'ワンナイト人狼',tag:'スマホ1台を順番に回して遊べます。人狼には、話し合いで必ず言わなければならないキーワードが配られます。',other:'English',
+ setupH:'ゲームの準備',setupSub:'人数と役職を決めてください。カードは「人数＋2枚」使います。',players:'人数',range:'人（3〜8人）',names:'名前',pn:i=>`プレイヤー${i}`,roles:'役職',
+ cards:(t,n)=>`カード ${t} / ${n}枚`,needWolf:'（人狼が1枚以上必要）',preset:'おすすめ構成にする',dec:r=>`${r}を減らす`,inc:r=>`${r}を増やす`,
+ kwType:'キーワードのタイプ',types:{mix:'ミックス（両方）',s:'さりげない：議論に混ぜやすい言葉',b:'大胆：たとえ話や話題作りが要る言葉'},
+ addW:'自分たちの言葉を追加',addPh:'例：仲間内のネタ',add:'追加',del:w=>`${w}を削除`,wnote:n=>`追加した言葉は、どのタイプでも候補に入ります（日本語版のみ）。直近${n}回に出た言葉は出ません。`,rsth:'使用履歴をリセット',rsdone:'リセットしました',
+ mins:'話し合いの時間',minOpt:m=>`${m}分`,start:'カードを配って夜を始める',
+ nightH:i=>`夜 ・ ${i}人目`,passSub:n=>`スマホを <span class="hi">${n}</span> さんに渡してください。<br>ほかの人は目を閉じるか、画面が見えない場所へ。`,got:'受け取りました',
+ youAre:'あなたは',who:n=>`${n} さん`,confSub:'ですか？ 違う人なら、すぐに戻して持ち主に渡してください。',no:'いいえ、戻る',yes:'はい、役を見る',
+ roleOf:n=>`${n} さんの役`,done:'確認した。画面を隠して次の人へ',
+ kwLead:'あなたのキーワード',kwStolen:'奪ったカードのキーワード',kwMust:'話し合いの中で、必ずこの言葉を口にしてください。',
+ mates:l=>`仲間の人狼：<span class="hi">${l}</span>`,matesNote:'仲間には別のキーワードが配られています。',alone:'仲間の人狼はいません。中央のカードを1枚だけ見られます。',aloneSaw:(c,r)=>`仲間はいません。${c}は <span class="hi">${r}</span> でした。`,
+ madW:l=>`人狼は <span class="hi">${l}</span> です。あなたは人狼の味方です。`,madNone:'プレイヤーの中に人狼はいません。人狼のふりをして村をかき乱しましょう。',
+ seerIntro:'誰か1人のカード、または中央のカード2枚を見られます。',seerOne:'1人を占う',or:'または',seerC:'中央の2枚を見る',seerP:(n,r)=>`${n} さんは <span class="hi">${r}</span> です。`,seerCR:(c,r)=>`${c[0]}は <span class="hi">${r[0]}</span>、${c[1]}は <span class="hi">${r[1]}</span> でした。`,
+ thiefIntro:'誰か1人とカードを交換できます。交換すると、その役になります。',noSwap:'交換しない',thiefKeep:'交換しませんでした。あなたは怪盗（村人陣営）のままです。',thiefDid:(n,r)=>`${n} さんと交換しました。<br>あなたは今 <span class="hi">${r}</span> です。${n} さんは怪盗になりました。`,
+ dummy:'夜の行動はありません。ほかの人と操作時間をそろえるため、怪しいと思う人を1人タップしてください（結果には影響しません）。',dummyDone:'記録しました。朝まで待ちましょう。',sep:'、',
+ dayH:'朝になりました',daySub:'夜のあいだに誰かの役が入れ替わっているかもしれません。人狼は、配られたキーワードを話し合いの中で必ず言ってください。',startTalk:'話し合い開始',pause:'一時停止',resume:'再開',plus:'＋1分',toVote:'投票へ進む',used:'このゲームのカード（うち2枚は中央）',
+ voteH:'指さし投票',voteSub:'「せーの」で全員同時に、処刑したい人を指さしてください。スキップする人は真上を指します。誰が誰を指したかを入力してください。',pointed:n=>`<b>${n}</b> が指したのは`,skip:'スキップ',decide:'結果を確定する',backDay:'話し合いに戻る',
+ ex:l=>`処刑：<span class="hi">${l}</span>`,noEx:'誰も処刑されませんでした',wins:l=>`${l}の勝利`,noWin:'勝者なし',team:{village:'村人陣営',peace:'村人陣営（平和村）',wolf:'人狼陣営',tanner:'てるてる'},join:'・',
+ th:['名前','最初','最後','得票','結果'],win:'勝ち',lose:'負け',kwH:'人狼のキーワード',kwNone:'プレイヤーに人狼はいませんでした',stolen:n=>` → 怪盗の ${n} が奪った`,centerH:'中央のカード',logH:'夜の出来事',logNone:'特別な行動はありませんでした',voteLog:s=>`投票（スキップ ${s}票）`,again:'同じ設定でもう一度',back:'設定に戻る',
+ lg:{peek:(n,c,r)=>`${n}（人狼）は ${c} を見た → ${r}`,seerP:(n,t,r)=>`${n}（占い師）は ${t} を占った → ${r}`,seerC:(n,r)=>`${n}（占い師）は中央を2枚見た → ${r}`,tnone:n=>`${n}（怪盗）は交換しなかった`,tswap:(n,t,r)=>`${n}（怪盗）は ${t} と交換 → ${r}になった`},
+ quit:'ゲームを中断',quitQ:'ゲームを中断して設定に戻りますか？',quitNo:'続ける',quitYes:'中断する',
+ CN:['中央A','中央B'],teamOf:{village:'村人陣営',wolf:'人狼陣営',tanner:'てるてる'},
+ rsum:'ルールと役職の説明',
+ rules:`<h3>流れ</h3><ol><li>人数＋2枚のカードをよく混ぜて1人1枚配ります。残った2枚は「中央のカード」として、誰のものでもない状態で伏せておかれます。</li><li>夜：スマホを1人ずつ回します。名前の確認をしてから自分の役を見て、夜の行動をします。行動のない役も、ばれないように同じくらい画面を操作します。</li><li>昼：タイマーの間、全員で話し合います。うそをついても構いません。</li><li>投票：「せーの」で全員同時に、処刑したい人を指さします。スキップしたい人は真上を指します。誰が誰を指したかをアプリに入力します。</li><li>最多得票の人が処刑されます（同数なら全員）。スキップが最多、またはスキップと同数のとき、誰も2票以上集めていないときは、誰も処刑されません。</li></ol>
+ <h3>キーワード</h3><ul><li>人狼には夜にキーワードが1つ配られます。話し合いの中で、必ずその言葉を口にしてください。人狼が2人いれば、別々の言葉になります。</li><li>キーワードはカードに付いています。怪盗が人狼のカードを取ると、そのキーワードを知り、言う役目も引き継ぎます。元の人狼は入れ替わったことを知らないので、同じ言葉を言う人が2人出ることもあります。</li><li>狂人はキーワードを知りません。</li></ul>
+ <h3>勝敗</h3><ul><li>プレイヤーの中に人狼がいる：人狼が1人でも処刑されたら村人陣営の勝ち。されなければ人狼陣営の勝ち。</li><li>プレイヤーの中に人狼がいない：誰も処刑されなければ村人陣営の勝ち（平和村）。</li><li>てるてるが処刑されたら、てるてるの勝ち。人狼陣営は負けになります。</li><li>勝敗は夜が明けた時点の役（怪盗の交換後）で決まります。</li></ul>`,
+ rulesTail:'夜の行動は「人狼・狂人 → 占い師 → 怪盗」の順に処理されます。占い師や人狼が見るのは、怪盗が交換する前のカードです。',roleH:'役職'
+},
+en:{
+ title:'One Night Werewolf',tag:'Pass one phone around to play. Each werewolf gets a secret keyword they must say out loud during the discussion.',other:'日本語',
+ setupH:'Set up the game',setupSub:'Choose the number of players and the roles. The game uses players + 2 cards.',players:'Players',range:'players (3\u20138)',names:'Names',pn:i=>`Player ${i}`,roles:'Roles',
+ cards:(t,n)=>`Cards ${t} / ${n}`,needWolf:' (at least 1 Werewolf needed)',preset:'Use recommended setup',dec:r=>`Remove ${r}`,inc:r=>`Add ${r}`,
+ kwType:'Keyword style',types:{mix:'Mix (both)',s:'Subtle: words that blend into the debate',b:'Bold: words that need an analogy or a detour'},
+ addW:'Add your own words',addPh:'e.g. an inside joke',add:'Add',del:w=>`Remove ${w}`,wnote:n=>`Your words can come up in any style (English version only). Words from the last ${n} games are skipped.`,rsth:'Reset word history',rsdone:'History cleared',
+ mins:'Discussion time',minOpt:m=>`${m} min`,start:'Deal cards and start the night',
+ nightH:i=>`Night \u00b7 player ${i}`,passSub:n=>`Hand the phone to <span class="hi">${n}</span>.<br>Everyone else, close your eyes or look away.`,got:'I have the phone',
+ youAre:'Are you',who:n=>`${n}?`,confSub:'If not, hand it straight back to the right person.',no:'No, go back',yes:'Yes, show my role',
+ roleOf:n=>`${n}\u2019s role`,done:'Got it. Hide the screen and pass it on',
+ kwLead:'Your keyword',kwStolen:'Keyword on the card you took',kwMust:'You must say this out loud during the discussion.',
+ mates:l=>`Your fellow werewolves: <span class="hi">${l}</span>`,matesNote:'They have a different keyword.',alone:'You are the only werewolf. You may peek at one center card.',aloneSaw:(c,r)=>`No fellow werewolves. ${c} is <span class="hi">${r}</span>.`,
+ madW:l=>`The werewolves are <span class="hi">${l}</span>. You are on their side.`,madNone:'There are no werewolves among the players. Act like one and stir up the village.',
+ seerIntro:'Look at one player\u2019s card, or both center cards.',seerOne:'Look at a player',or:'or',seerC:'Look at both center cards',seerP:(n,r)=>`${n} is the <span class="hi">${r}</span>.`,seerCR:(c,r)=>`${c[0]} is <span class="hi">${r[0]}</span>, ${c[1]} is <span class="hi">${r[1]}</span>.`,
+ thiefIntro:'You may swap cards with another player. If you do, you take on that role.',noSwap:'Don\u2019t swap',thiefKeep:'You didn\u2019t swap. You are still the Robber (village team).',thiefDid:(n,r)=>`You swapped with ${n}.<br>You are now the <span class="hi">${r}</span>. ${n} is now the Robber.`,
+ dummy:'You have no night action. To keep timing even, tap the player you find most suspicious (it has no effect).',dummyDone:'Noted. Wait for morning.',sep:', ',
+ dayH:'Morning has come',daySub:'Some roles may have changed during the night. Werewolves: say your keyword out loud during the discussion.',startTalk:'Start discussion',pause:'Pause',resume:'Resume',plus:'+1 min',toVote:'Go to the vote',used:'Cards in this game (2 are in the center)',
+ voteH:'Point to vote',voteSub:'On \u201c3, 2, 1\u201d everyone points at the player they want out. To skip, point straight up. Enter who pointed at whom.',pointed:n=>`<b>${n}</b> pointed at`,skip:'Skip',decide:'Confirm result',backDay:'Back to discussion',
+ ex:l=>`Voted out: <span class="hi">${l}</span>`,noEx:'Nobody was voted out',wins:l=>`${l} win${/s$/.test(l)?'':'s'}`,noWin:'No winner',team:{village:'Village',peace:'Village (peaceful night)',wolf:'Werewolves',tanner:'Tanner'},join:' & ',
+ th:['Name','Start','End','Votes','Result'],win:'Win',lose:'Lose',kwH:'Werewolf keywords',kwNone:'No werewolves among the players',stolen:n=>` \u2192 taken by the Robber, ${n}`,centerH:'Center cards',logH:'What happened at night',logNone:'No special actions',voteLog:s=>`Votes (skip: ${s})`,again:'Play again',back:'Back to setup',
+ lg:{peek:(n,c,r)=>`${n} (Werewolf) peeked at ${c} \u2192 ${r}`,seerP:(n,t,r)=>`${n} (Seer) looked at ${t} \u2192 ${r}`,seerC:(n,r)=>`${n} (Seer) looked at the center \u2192 ${r}`,tnone:n=>`${n} (Robber) didn\u2019t swap`,tswap:(n,t,r)=>`${n} (Robber) swapped with ${t} \u2192 became ${r}`},
+ quit:'Quit game',quitQ:'Quit this game and go back to setup?',quitNo:'Keep playing',quitYes:'Quit',
+ CN:['Center A','Center B'],teamOf:{village:'Village',wolf:'Werewolves',tanner:'Tanner'},
+ rsum:'Rules and roles',
+ rules:`<h3>How it works</h3><ol><li>Shuffle players + 2 cards and deal one to each player. The 2 left over stay face down in the center and belong to no one.</li><li>Night: pass the phone around. Confirm your name, look at your role and take your night action. Roles without an action still tap around for a similar time so nobody can tell.</li><li>Day: discuss until the timer runs out. Lying is allowed.</li><li>Vote: on \u201c3, 2, 1\u201d everyone points at the player they want out at the same time. To skip, point straight up. Enter the result in the app.</li><li>The player with the most votes is out (all tied players if there is a tie). If Skip has the most votes or ties for the most, or nobody gets 2 or more votes, nobody is out.</li></ol>
+ <h3>Keywords</h3><ul><li>Each werewolf gets one keyword at night and must say it out loud during the discussion. Two werewolves get different words.</li><li>The keyword belongs to the card. If the Robber takes a werewolf card, they learn its keyword and must say it. The original werewolf doesn\u2019t know they were robbed, so two people may say the same word.</li><li>The Minion doesn\u2019t know the keywords.</li></ul>
+ <h3>Winning</h3><ul><li>If there is a werewolf among the players: the village wins if at least one werewolf is voted out. Otherwise the werewolves win.</li><li>If there is no werewolf among the players: the village wins if nobody is voted out (peaceful night).</li><li>If the Tanner is voted out, the Tanner wins and the werewolves lose.</li><li>Teams are decided by the cards at the end of the night (after the Robber\u2019s swap).</li></ul>`,
+ rulesTail:'Night actions resolve in this order: Werewolves and Minion \u2192 Seer \u2192 Robber. The Seer and werewolves see cards as they were before the Robber\u2019s swap.',roleH:'Roles'
+}};
+
+/* ---------- Helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ico=r=>`<span class="ico" style="background:${R[r].c}">${R[r].g}</span>`;
+const L=()=>T[S.lang];
+const rn=r=>RN[S.lang][r][0];
+const ico=r=>`<span class="ico" style="background:${RC[r]}">${RN[S.lang][r][1]}</span>`;
 const preset=n=>({wolf:2,madman:0,seer:1,thief:1,villager:Math.max(0,n-2),tanner:0});
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/2**32*n};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const CN=['中央A','中央B'];
-const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let S,tick=null,lastR=0,flash='';
 
 function defaults(){
  const s=ls.get('onw-setup',{}),n=s.n||4;
- return {phase:'setup',n,names:s.names||Array(8).fill(''),counts:s.counts||preset(n),mins:s.mins||3,diff:s.diff||'mix',custom:s.custom||[]};
+ const lang=ls.get('onw-lang',null)||((navigator.language||'').toLowerCase().indexOf('ja')===0?'ja':'en');
+ const custom=Array.isArray(s.custom)?{ja:s.custom,en:[]}:(s.custom||{ja:[],en:[]});
+ const diff={m:'s',h:'b'}[s.diff]||s.diff||'mix';
+ return {phase:'setup',lang,n,names:s.names||Array(8).fill(''),counts:s.counts||preset(n),mins:s.mins||3,diff,custom};
 }
-const name=i=>S.names[i]?.trim()||`プレイヤー${i+1}`;
+const name=i=>(S.names[i]||'').trim()||L().pn(i+1);
 const total=()=>ORDER.reduce((s,r)=>s+(S.counts[r]||0),0);
 const saveSetup=()=>ls.set('onw-setup',{n:S.n,names:S.names,counts:S.counts,mins:S.mins,diff:S.diff,custom:S.custom});
+const myCustom=()=>S.custom[S.lang]||(S.custom[S.lang]=[]);
 
 function pickWords(k){
- const pool=W.filter(x=>S.diff==='mix'||x.lv===S.diff).concat((S.custom||[]).map(w=>({w})));
- const hist=ls.get('onw-hist',[]);
- let cand=pool.filter(x=>!hist.includes(x.w));
+ const base=S.lang==='ja'?WJ:WE,hk='onw-hist-'+S.lang;
+ const pool=base.filter(x=>S.diff==='mix'||x.lv===S.diff).concat(myCustom().map(w=>({w})));
+ const hist=ls.get(hk,[]);
+ let cand=pool.filter(x=>hist.indexOf(x.w)<0);
  if(cand.length<k)cand=pool.slice();
  const out=[];
  while(out.length<k&&cand.length){
-  const ws=cand.map(x=>x.s?1.5:1),sum=ws.reduce((a,b)=>a+b,0);
+  const ws=cand.map(x=>x.hot?1.5:1),sum=ws.reduce((a,b)=>a+b,0);
   let t=rnd(sum),i=0;while(i<cand.length-1&&(t-=ws[i])>=0)i++;
   out.push(cand[i]);cand.splice(i,1);
  }
- ls.set('onw-hist',hist.concat(out.map(x=>x.w)).slice(-HIST));
+ ls.set(hk,hist.concat(out.map(x=>x.w)).slice(-HIST));
  return out.map(x=>({w:x.w,r:x.r||''}));
 }
 
+/* ---------- Static parts ---------- */
+function paintStatic(){
+ const t=L();
+ document.documentElement.lang=S.lang;
+ document.title=t.title;
+ $('#ttl').textContent=t.title;$('#tag').textContent=t.tag;$('#lang').textContent=t.other;
+ $('#rsum').textContent=t.rsum;
+ $('#rules').innerHTML=t.rules+`<h3>${t.roleH}</h3><div class="roles">${ORDER.map(r=>`<div class="rl">${ico(r)}<div><b>${rn(r)}</b>\uff08${t.teamOf[RT[r]]}\uff09<small>${RN[S.lang][r][2]}</small></div><span></span></div>`).join('').replace(/\uff08/g,S.lang==='ja'?'\uff08':' (').replace(/\uff09/g,S.lang==='ja'?'\uff09':')')}</div><p class="warn">${t.rulesTail}</p>`;
+}
+
+/* ---------- Screens ---------- */
 function render(){
  lastR=Date.now();
- const inGame=['night','day','vote'].includes(S.phase);
- $('#app').innerHTML={setup,night,day,vote,result}[S.phase]()+(inGame?`<div class="quit">${S.quit?`<p class="warn">ゲームを中断して設定に戻りますか？</p><div class="row" style="justify-content:center"><button class="btn" data-a="quitno">続ける</button><button class="btn red" data-a="quityes">中断する</button></div>`:`<button class="btn" data-a="quit">ゲームを中断</button>`}</div>`:'');
+ const t=L(),inGame=['night','day','vote'].indexOf(S.phase)>=0;
+ $('#app').innerHTML={setup,night,day,vote,result}[S.phase]()+(inGame?`<div class="quit">${S.quit?`<p class="warn">${t.quitQ}</p><div class="row" style="justify-content:center"><button class="btn" data-a="quitno">${t.quitNo}</button><button class="btn red" data-a="quityes">${t.quitYes}</button></div>`:`<button class="btn" data-a="quit">${t.quit}</button>`}</div>`:'');
+ if(S.phase==='setup')$('#app').querySelectorAll('[data-name]').forEach(e=>e.addEventListener('input',()=>{S.names[+e.dataset.name]=e.value}));
  ls.set('onw-game',S.phase==='setup'?null:S);
  wake(inGame);
- if(S.phase==='setup')$('#app').querySelectorAll('[data-name]').forEach(e=>e.addEventListener('input',()=>{S.names[+e.dataset.name]=e.value}));
 }
 
 function setup(){
- const t=total(),need=S.n+2,ok=t===need&&S.counts.wolf>=1;
- return `<h2>ゲームの準備</h2><p class="sub">人数と役職を決めてください。カードは「人数＋2枚」使います。</p>
- <label class="f">人数</label>
- <div class="step"><button data-a="n" data-v="-1" aria-label="減らす">−</button><b>${S.n}</b><button data-a="n" data-v="1" aria-label="増やす">＋</button><span class="warn">&nbsp;人（3〜8人）</span></div>
- <label class="f">名前</label>
- <div class="names">${Array.from({length:S.n},(_,i)=>`<input type="text" id="nm${i}" data-name="${i}" maxlength="10" placeholder="プレイヤー${i+1}" value="${esc(S.names[i]||'')}">`).join('')}</div>
- <label class="f">役職</label>
- <div class="roles">${ORDER.map(r=>`<div class="rl">${ico(r)}<div><b>${R[r].n}</b><small>${R[r].d}</small></div>
- <div class="step"><button data-a="c" data-r="${r}" data-v="-1" aria-label="${R[r].n}を減らす">−</button><b>${S.counts[r]||0}</b><button data-a="c" data-r="${r}" data-v="1" aria-label="${R[r].n}を増やす">＋</button></div></div>`).join('')}</div>
+ const t=L(),tot=total(),need=S.n+2,ok=tot===need&&S.counts.wolf>=1;
+ return `<h2>${t.setupH}</h2><p class="sub">${t.setupSub}</p>
+ <label class="f">${t.players}</label>
+ <div class="step"><button data-a="n" data-v="-1" aria-label="-">\u2212</button><b>${S.n}</b><button data-a="n" data-v="1" aria-label="+">\uff0b</button><span class="warn">&nbsp;${t.range}</span></div>
+ <label class="f">${t.names}</label>
+ <div class="names">${Array.from({length:S.n},(_,i)=>`<input type="text" id="nm${i}" data-name="${i}" maxlength="12" placeholder="${esc(t.pn(i+1))}" value="${esc(S.names[i]||'')}">`).join('')}</div>
+ <label class="f">${t.roles}</label>
+ <div class="roles">${ORDER.map(r=>`<div class="rl">${ico(r)}<div><b>${rn(r)}</b><small>${RN[S.lang][r][2]}</small></div>
+ <div class="step"><button data-a="c" data-r="${r}" data-v="-1" aria-label="${esc(t.dec(rn(r)))}">\u2212</button><b>${S.counts[r]||0}</b><button data-a="c" data-r="${r}" data-v="1" aria-label="${esc(t.inc(rn(r)))}">\uff0b</button></div></div>`).join('')}</div>
  <div class="row" style="justify-content:space-between;margin-top:6px">
- <div class="total ${ok?'':'ng'}">カード ${t} / ${need}枚${S.counts.wolf<1?'（人狼が1枚以上必要）':''}</div>
- <button class="btn" data-a="preset">おすすめ構成にする</button></div>
-
- <label class="f" for="diff">キーワードの難しさ</label>
- <select id="diff">${[['mix','ミックス（中級＋上級）'],['m','中級'],['h','上級']].map(([v,l])=>`<option value="${v}" ${S.diff===v?'selected':''}>${l}</option>`).join('')}</select>
- <label class="f" for="cw">自分たちの言葉を追加</label>
- <div class="row" style="flex-wrap:nowrap"><input type="text" id="cw" maxlength="20" placeholder="例：仲間内のネタ"><button class="btn" data-a="addw">追加</button></div>
- ${S.custom.length?`<div class="chips">${S.custom.map((w,i)=>`<span class="chip cw">${esc(w)}<button data-a="delw" data-v="${i}" aria-label="${esc(w)}を削除">×</button></span>`).join('')}</div>`:''}
- <p class="warn">追加した言葉は、どの難しさでも候補に入ります。直近${HIST}回に出た言葉は出ません。
- <button class="btn sm" data-a="rsth">使用履歴をリセット</button> <span class="hi">${flash}</span></p>
-
- <label class="f" for="mins">話し合いの時間</label>
- <select id="mins">${[2,3,4,5,7].map(m=>`<option value="${m}" ${m==S.mins?'selected':''}>${m}分</option>`).join('')}</select>
- <div style="margin-top:22px"><button class="btn main big" data-a="start" ${ok?'':'disabled'}>カードを配って夜を始める</button></div>`;
+ <div class="total ${ok?'':'ng'}">${t.cards(tot,need)}${S.counts.wolf<1?t.needWolf:''}</div>
+ <button class="btn" data-a="preset">${t.preset}</button></div>
+ <label class="f" for="diff">${t.kwType}</label>
+ <select id="diff">${['mix','s','b'].map(v=>`<option value="${v}" ${S.diff===v?'selected':''}>${t.types[v]}</option>`).join('')}</select>
+ <label class="f" for="cw">${t.addW}</label>
+ <div class="row" style="flex-wrap:nowrap"><input type="text" id="cw" maxlength="30" placeholder="${esc(t.addPh)}"><button class="btn" data-a="addw">${t.add}</button></div>
+ ${myCustom().length?`<div class="chips">${myCustom().map((w,i)=>`<span class="chip cw">${esc(w)}<button data-a="delw" data-v="${i}" aria-label="${esc(t.del(w))}">\u00d7</button></span>`).join('')}</div>`:''}
+ <p class="warn">${t.wnote(HIST)} <button class="btn sm" data-a="rsth">${t.rsth}</button> <span class="hi">${flash}</span></p>
+ <label class="f" for="mins">${t.mins}</label>
+ <select id="mins">${[2,3,4,5,7].map(m=>`<option value="${m}" ${m==S.mins?'selected':''}>${t.minOpt(m)}</option>`).join('')}</select>
+ <div style="margin-top:22px"><button class="btn main big" data-a="start" ${ok?'':'disabled'}>${t.start}</button></div>`;
 }
 
 function startGame(){
@@ -263,147 +333,145 @@ function startGame(){
  const deck=shuffle(ORDER.flatMap(r=>Array(S.counts[r]||0).fill(r)));
  const deal=deck.slice(0,S.n),kw={};
  const wi=[...deal.keys()].filter(j=>deal[j]==='wolf');
- pickWords(wi.length).forEach((w,k)=>kw[wi[k]]=w);
- Object.assign(S,{phase:'night',deal,center:deck.slice(S.n),kw,ni:0,ns:'pass',act:{},votes:{}});
+ pickWords(wi.length).forEach((w,k)=>{kw[wi[k]]=w});
+ Object.assign(S,{phase:'night',deal,center:deck.slice(S.n),kw,ni:0,ns:'pass',act:{},votes:{},quit:false});
 }
 
 const prog=k=>`<div class="prog">${Array.from({length:S.n},(_,i)=>`<i class="${i<k?'d':''}"></i>`).join('')}</div>`;
-const kwBox=(k,lead='あなたのキーワード')=>k?`<div class="kw"><small>${lead}</small><b>${esc(k.w)}</b>${k.r?`<span>（${esc(k.r)}）</span>`:''}<p>話し合いの中で、必ずこの言葉を口にしてください。</p></div>`:'';
+const kwBox=(k,lead)=>k?`<div class="kw"><small>${lead}</small><b>${esc(k.w)}</b>${k.r?`<span>\uff08${esc(k.r)}\uff09</span>`:''}<p>${L().kwMust}</p></div>`:'';
 
 function night(){
- const i=S.ni;
- if(S.ns==='pass') return `${prog(i)}<h2>夜 ・ ${i+1}人目</h2>
-  <p class="sub">スマホを <span class="hi">${esc(name(i))}</span> さんに渡してください。<br>ほかの人は目を閉じるか、画面が見えない場所へ。</p>
-  <button class="btn main big" data-a="see">受け取りました</button>`;
- if(S.ns==='confirm') return `${prog(i)}<div class="confirm"><p class="sub" style="margin:0">あなたは</p><div class="who">${esc(name(i))} さん</div><p class="sub">ですか？ 違う人なら、すぐに戻して持ち主に渡してください。</p>
-  <div class="row" style="justify-content:center"><button class="btn" data-a="no">いいえ、戻る</button><button class="btn main" data-a="yes">はい、役を見る</button></div></div>`;
- const r=S.deal[i],a=S.act[i];
+ const t=L(),i=S.ni,nm=esc(name(i));
+ if(S.ns==='pass') return `${prog(i)}<h2>${t.nightH(i+1)}</h2><p class="sub">${t.passSub(nm)}</p><button class="btn main big" data-a="see">${t.got}</button>`;
+ if(S.ns==='confirm') return `${prog(i)}<div class="confirm"><p class="sub" style="margin:0">${t.youAre}</p><div class="who">${t.who(nm)}</div><p class="sub">${t.confSub}</p>
+  <div class="row" style="justify-content:center"><button class="btn" data-a="no">${t.no}</button><button class="btn main" data-a="yes">${t.yes}</button></div></div>`;
+ const r=S.deal[i],a=S.act[i],CN=t.CN;
  const others=[...Array(S.n).keys()].filter(j=>j!==i);
+ const list=js=>js.map(j=>esc(name(j))).join(t.sep);
+ const pbtn=(k,extra)=>`<div class="grid">${others.map(j=>`<button class="btn" data-a="${k}" data-v="${j}">${esc(name(j))}</button>`).join('')}${extra||''}</div>`;
  let body='';
- const pbtn=(k,extra='')=>`<div class="grid">${others.map(j=>`<button class="btn" data-a="${k}" data-v="${j}">${esc(name(j))}</button>`).join('')}${extra}</div>`;
  if(r==='wolf'){
   const mates=others.filter(j=>S.deal[j]==='wolf');
-  body=kwBox(S.kw[i]);
-  if(mates.length){S.act[i]={k:'mates'};body+=`<div class="note">仲間の人狼：<span class="hi">${mates.map(j=>esc(name(j))).join('、')}</span><br><span class="warn">仲間には別のキーワードが配られています。</span></div>`}
-  else if(!a) body+=`<div class="note">仲間の人狼はいません。中央のカードを1枚だけ見られます。</div><div class="grid">${[0,1].map(c=>`<button class="btn" data-a="wpeek" data-v="${c}">${CN[c]}</button>`).join('')}</div>`;
-  else body+=`<div class="note">仲間はいません。${CN[a.c]}は <span class="hi">${R[S.center[a.c]].n}</span> でした。</div>`;
+  body=kwBox(S.kw[i],t.kwLead);
+  if(mates.length){S.act[i]={k:'mates'};body+=`<div class="note">${t.mates(list(mates))}<br><span class="warn">${t.matesNote}</span></div>`}
+  else if(!a) body+=`<div class="note">${t.alone}</div><div class="grid">${[0,1].map(c=>`<button class="btn" data-a="wpeek" data-v="${c}">${CN[c]}</button>`).join('')}</div>`;
+  else body+=`<div class="note">${t.aloneSaw(CN[a.c],rn(S.center[a.c]))}</div>`;
  }else if(r==='madman'){
   const w=others.filter(j=>S.deal[j]==='wolf');S.act[i]={k:'saw'};
-  body=`<div class="note">${w.length?`人狼は <span class="hi">${w.map(j=>esc(name(j))).join('、')}</span> です。あなたは人狼の味方です。`:'プレイヤーの中に人狼はいません。人狼のふりをして村をかき乱しましょう。'}</div>`;
+  body=`<div class="note">${w.length?t.madW(list(w)):t.madNone}</div>`;
  }else if(r==='seer'){
-  if(!a) body=`<div class="note">誰か1人のカード、または中央のカード2枚を見られます。</div><label class="f">1人を占う</label>${pbtn('seep')}<label class="f">または</label><button class="btn" data-a="seec">中央の2枚を見る</button>`;
-  else if(a.k==='p') body=`<div class="note">${esc(name(a.t))} さんは <span class="hi">${R[S.deal[a.t]].n}</span> です。</div>`;
-  else body=`<div class="note">${[0,1].map(c=>`${CN[c]}は <span class="hi">${R[S.center[c]].n}</span>`).join('、')} でした。</div>`;
+  if(!a) body=`<div class="note">${t.seerIntro}</div><label class="f">${t.seerOne}</label>${pbtn('seep')}<label class="f">${t.or}</label><button class="btn" data-a="seec">${t.seerC}</button>`;
+  else if(a.k==='p') body=`<div class="note">${t.seerP(esc(name(a.t)),rn(S.deal[a.t]))}</div>`;
+  else body=`<div class="note">${t.seerCR(CN,S.center.map(rn))}</div>`;
  }else if(r==='thief'){
-  if(!a) body=`<div class="note">誰か1人とカードを交換できます。交換すると、その役になります。</div>${pbtn('steal',`<button class="btn" data-a="steal" data-v="-1">交換しない</button>`)}`;
-  else if(a.t<0) body=`<div class="note">交換しませんでした。あなたは怪盗（村人陣営）のままです。</div>`;
-  else body=`<div class="note">${esc(name(a.t))} さんと交換しました。<br>あなたは今 <span class="hi">${R[S.deal[a.t]].n}</span> です。${esc(name(a.t))} さんは怪盗になりました。</div>${S.deal[a.t]==='wolf'?kwBox(S.kw[a.t],'奪ったカードのキーワード'):''}`;
+  if(!a) body=`<div class="note">${t.thiefIntro}</div>${pbtn('steal',`<button class="btn" data-a="steal" data-v="-1">${t.noSwap}</button>`)}`;
+  else if(a.t<0) body=`<div class="note">${t.thiefKeep}</div>`;
+  else body=`<div class="note">${t.thiefDid(esc(name(a.t)),rn(S.deal[a.t]))}</div>${S.deal[a.t]==='wolf'?kwBox(S.kw[a.t],t.kwStolen):''}`;
  }else{
-  if(!a) body=`<div class="note">夜の行動はありません。ほかの人と操作時間をそろえるため、怪しいと思う人を1人タップしてください（結果には影響しません）。</div>${pbtn('dummy')}`;
-  else body=`<div class="note">記録しました。朝まで待ちましょう。</div>`;
+  body=!a?`<div class="note">${t.dummy}</div>${pbtn('dummy')}`:`<div class="note">${t.dummyDone}</div>`;
  }
- return `${prog(i)}<p class="sub" style="text-align:center;margin:0">${esc(name(i))} さんの役</p>
- <div class="rc" style="background:${R[r].c}"><span class="g">${R[r].g}</span><span class="n">${R[r].n}</span></div>
- <p class="warn" style="text-align:center">${R[r].d}</p>${body}
- <div style="margin-top:18px"><button class="btn main big" data-a="ndone" ${S.act[i]?'':'disabled'}>確認した。画面を隠して次の人へ</button></div>`;
+ return `${prog(i)}<p class="sub" style="text-align:center;margin:0">${t.roleOf(nm)}</p>
+ <div class="rc" style="background:${RC[r]}"><span class="g">${RN[S.lang][r][1]}</span><span class="n">${rn(r)}</span></div>
+ <p class="warn" style="text-align:center">${RN[S.lang][r][2]}</p>${body}
+ <div style="margin-top:18px"><button class="btn main big" data-a="ndone" ${S.act[i]?'':'disabled'}>${t.done}</button></div>`;
 }
 
 function finishNight(){
  S.final=S.deal.slice();
  S.deal.forEach((r,i)=>{const a=S.act[i];if(r==='thief'&&a&&a.t>=0){S.final[i]=S.deal[a.t];S.final[a.t]='thief'}});
- Object.assign(S,{phase:'day',left:S.mins*60,run:false});
+ Object.assign(S,{phase:'day',left:S.mins*60,run:false,endAt:null});
 }
 
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function day(){
- const used=ORDER.filter(r=>S.counts[r]);
- return `<h2>朝になりました</h2><p class="sub">夜のあいだに誰かの役が入れ替わっているかもしれません。人狼は、配られたキーワードを話し合いの中で必ず言ってください。</p>
+ const t=L(),used=ORDER.filter(r=>S.counts[r]);
+ return `<h2>${t.dayH}</h2><p class="sub">${t.daySub}</p>
  <div id="tm" class="timer ${S.left<=30?'low':''}">${mmss(S.left)}</div>
  <div class="row" style="justify-content:center">
- <button class="btn main" data-a="run">${S.run?'一時停止':S.left===S.mins*60?'話し合い開始':'再開'}</button>
- <button class="btn" data-a="plus">＋1分</button>
- <button class="btn red" data-a="tovote">投票へ進む</button></div>
- <label class="f">このゲームのカード（うち2枚は中央）</label>
- <div class="chips">${used.map(r=>`<span class="chip">${ico(r)}${R[r].n} ×${S.counts[r]}</span>`).join('')}</div>`;
+ <button class="btn main" data-a="run">${S.run?t.pause:S.left===S.mins*60?t.startTalk:t.resume}</button>
+ <button class="btn" data-a="plus">${t.plus}</button>
+ <button class="btn red" data-a="tovote">${t.toVote}</button></div>
+ <label class="f">${t.used}</label>
+ <div class="chips">${used.map(r=>`<span class="chip">${ico(r)}${rn(r)} \u00d7${S.counts[r]}</span>`).join('')}</div>`;
 }
 function setTimer(on){
  clearInterval(tick);tick=null;
  if(!on&&S.run&&S.endAt)S.left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));
  S.run=on;S.endAt=on?Date.now()+S.left*1000:null;
  ls.set('onw-game',S);
- if(on) tick=setInterval(step,250);
+ if(on)tick=setInterval(step,250);
 }
 function step(){
  S.left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));
- const t=$('#tm');if(t){t.textContent=mmss(S.left);t.classList.toggle('low',S.left<=30)}
- if(!S.left){setTimer(false);beep();try{navigator.vibrate?.([300,100,300])}catch(e){}render()}
+ const e=$('#tm');if(e){e.textContent=mmss(S.left);e.classList.toggle('low',S.left<=30)}
+ if(!S.left){setTimer(false);beep();try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(x){}render()}
 }
 let ac=null;
 function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
-function beep(){try{if(!ac)return;[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}}
+function beep(){try{if(!ac)return;[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+d;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}}
 let lock=null,wantLock=false;
 async function wake(on){wantLock=on;try{if(on&&!lock&&navigator.wakeLock&&document.visibilityState==='visible'){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake(wantLock);if(S&&S.run)step()}});
 
 function vote(){
- const all=[...Array(S.n).keys()],done=all.every(i=>i in S.votes);
- return `<h2>指さし投票</h2><p class="sub">「せーの」で全員同時に、処刑したい人を指さしてください。スキップする人は真上を指します。誰が誰を指したかを入力してください。</p>
- ${all.map(i=>`<div class="vr"><b>${esc(name(i))}</b> が指したのは
- <div class="row">${all.filter(j=>j!==i).map(j=>`<button class="btn sm ${S.votes[i]===j?'on':''}" data-a="pv" data-i="${i}" data-v="${j}">${esc(name(j))}</button>`).join('')}<button class="btn sm ${S.votes[i]===-1?'on':''}" data-a="pv" data-i="${i}" data-v="-1">スキップ</button></div></div>`).join('')}
- <div class="row" style="margin-top:16px"><button class="btn main" data-a="decide" ${done?'':'disabled'}>結果を確定する</button><button class="btn" data-a="backday">話し合いに戻る</button></div>`;
+ const t=L(),all=[...Array(S.n).keys()],done=all.every(i=>i in S.votes);
+ return `<h2>${t.voteH}</h2><p class="sub">${t.voteSub}</p>
+ ${all.map(i=>`<div class="vr">${t.pointed(esc(name(i)))}
+ <div class="row">${all.filter(j=>j!==i).map(j=>`<button class="btn sm ${S.votes[i]===j?'on':''}" data-a="pv" data-i="${i}" data-v="${j}">${esc(name(j))}</button>`).join('')}<button class="btn sm ${S.votes[i]===-1?'on':''}" data-a="pv" data-i="${i}" data-v="-1">${t.skip}</button></div></div>`).join('')}
+ <div class="row" style="margin-top:16px"><button class="btn main" data-a="decide" ${done?'':'disabled'}>${t.decide}</button><button class="btn" data-a="backday">${t.backDay}</button></div>`;
 }
 
 function judge(){
- const cnt=Array(S.n).fill(0);let skip=0;
- Object.values(S.votes).forEach(j=>j<0?skip++:cnt[j]++);
+ const t=L(),cnt=Array(S.n).fill(0);let skip=0;
+ Object.keys(S.votes).forEach(k=>{const j=S.votes[k];if(j<0)skip++;else cnt[j]++});
  const max=Math.max(...cnt);
  const ex=max>=2&&max>skip?[...cnt.keys()].filter(j=>cnt[j]===max):[];
- const F=S.final,has=r=>F.includes(r);
+ const F=S.final,has=r=>F.indexOf(r)>=0;
  const wolfIn=has('wolf'),wolfEx=ex.some(j=>F[j]==='wolf'),tanEx=ex.some(j=>F[j]==='tanner');
  let vil,wolf;
  if(wolfIn){vil=wolfEx;wolf=!wolfEx&&!tanEx}
  else{vil=ex.length===0;wolf=ex.length>0&&!tanEx&&has('madman')&&!ex.some(j=>F[j]==='madman')}
- const won=j=>{const t=R[F[j]].t;return t==='village'?vil:t==='wolf'?wolf:ex.includes(j)};
- const head=[];if(tanEx)head.push('てるてる');if(vil)head.push(wolfIn?'村人陣営':'村人陣営（平和村）');if(wolf)head.push('人狼陣営');
+ const won=j=>{const tm=RT[F[j]];return tm==='village'?vil:tm==='wolf'?wolf:ex.indexOf(j)>=0};
+ const head=[];if(tanEx)head.push(t.team.tanner);if(vil)head.push(wolfIn?t.team.village:t.team.peace);if(wolf)head.push(t.team.wolf);
  return {cnt,skip,ex,won,head};
 }
 
 function result(){
- const {cnt,skip,ex,won,head}=judge();
- const log=[];
+ const t=L(),CN=t.CN,{cnt,skip,ex,won,head}=judge(),log=[];
  S.deal.forEach((r,i)=>{const a=S.act[i],n=esc(name(i));
-  if(r==='wolf'&&a&&a.k!=='mates')log.push(`${n}（人狼）は ${CN[a.c]} を見た → ${R[S.center[a.c]].n}`);
-  if(r==='seer'&&a)log.push(a.k==='p'?`${n}（占い師）は ${esc(name(a.t))} を占った → ${R[S.deal[a.t]].n}`:`${n}（占い師）は中央を2枚見た → ${S.center.map(c=>R[c].n).join('・')}`);
-  if(r==='thief'&&a)log.push(a.t<0?`${n}（怪盗）は交換しなかった`:`${n}（怪盗）は ${esc(name(a.t))} と交換 → ${R[S.deal[a.t]].n}になった`);
+  if(r==='wolf'&&a&&a.k!=='mates')log.push(t.lg.peek(n,CN[a.c],rn(S.center[a.c])));
+  if(r==='seer'&&a)log.push(a.k==='p'?t.lg.seerP(n,esc(name(a.t)),rn(S.deal[a.t])):t.lg.seerC(n,S.center.map(rn).join(t.join)));
+  if(r==='thief'&&a)log.push(a.t<0?t.lg.tnone(n):t.lg.tswap(n,esc(name(a.t)),rn(S.deal[a.t])));
  });
- const thiefAct=S.deal.map((r,i)=>r==='thief'?S.act[i]:null).find(x=>x&&x.t>=0);
- const kws=Object.entries(S.kw).map(([j,k])=>{j=+j;const tk=thiefAct&&thiefAct.t===j;const th=S.deal.findIndex(r=>r==='thief');
-  return `<li><span class="hi">${esc(k.w)}</span>${k.r?`（${esc(k.r)}）`:''} … ${esc(name(j))}${tk?` → 怪盗の ${esc(name(th))} が奪った`:''}</li>`});
- return `<div class="verdict"><p class="sub" style="margin:0">${ex.length?`処刑：<span class="hi">${ex.map(j=>esc(name(j))).join('、')}</span>`:'誰も処刑されませんでした'}</p>
- <h2>${head.length?head.join('・')+'の勝利':'勝者なし'}</h2></div>
- <table><thead><tr><th>名前</th><th>最初</th><th>最後</th><th>得票</th><th>結果</th></tr></thead><tbody>
- ${S.deal.map((r,i)=>`<tr><td>${esc(name(i))}${ex.includes(i)?' ☠':''}</td><td>${R[r].n}</td><td>${S.final[i]!==r?`<span class="hi">${R[S.final[i]].n}</span>`:R[S.final[i]].n}</td><td>${cnt[i]}</td><td class="${won(i)?'win':'lose'}">${won(i)?'勝ち':'負け'}</td></tr>`).join('')}
+ const th=S.deal.indexOf('thief'),ta=th>=0?S.act[th]:null;
+ const kws=Object.keys(S.kw).map(k=>{const j=+k,w=S.kw[k];return `<li><span class="hi">${esc(w.w)}</span>${w.r?`\uff08${esc(w.r)}\uff09`:''} \u2026 ${esc(name(j))}${ta&&ta.t===j?t.stolen(esc(name(th))):''}</li>`});
+ return `<div class="verdict"><p class="sub" style="margin:0">${ex.length?t.ex(ex.map(j=>esc(name(j))).join(t.sep)):t.noEx}</p>
+ <h2>${head.length?t.wins(head.join(t.join)):t.noWin}</h2></div>
+ <table><thead><tr>${t.th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+ ${S.deal.map((r,i)=>`<tr><td>${esc(name(i))}${ex.indexOf(i)>=0?' \u2620':''}</td><td>${rn(r)}</td><td>${S.final[i]!==r?`<span class="hi">${rn(S.final[i])}</span>`:rn(S.final[i])}</td><td>${cnt[i]}</td><td class="${won(i)?'win':'lose'}">${won(i)?t.win:t.lose}</td></tr>`).join('')}
  </tbody></table>
- <label class="f">人狼のキーワード</label><ul class="log">${kws.length?kws.join(''):'<li>プレイヤーに人狼はいませんでした</li>'}</ul>
- <label class="f">中央のカード</label><div class="chips">${S.center.map((r,c)=>`<span class="chip">${ico(r)}${CN[c]}：${R[r].n}</span>`).join('')}</div>
- <label class="f">夜の出来事</label><ul class="log">${log.length?log.map(l=>`<li>${l}</li>`).join(''):'<li>特別な行動はありませんでした</li>'}</ul>
- <label class="f">投票（スキップ ${skip}票）</label><ul class="log">${Object.entries(S.votes).map(([i,j])=>`<li>${esc(name(+i))} → ${j<0?'スキップ':esc(name(j))}</li>`).join('')}</ul>
- <div class="row" style="margin-top:18px"><button class="btn main" data-a="again">同じ設定でもう一度</button><button class="btn" data-a="back">設定に戻る</button></div>`;
+ <label class="f">${t.kwH}</label><ul class="log">${kws.length?kws.join(''):`<li>${t.kwNone}</li>`}</ul>
+ <label class="f">${t.centerH}</label><div class="chips">${S.center.map((r,c)=>`<span class="chip">${ico(r)}${CN[c]}: ${rn(r)}</span>`).join('')}</div>
+ <label class="f">${t.logH}</label><ul class="log">${log.length?log.map(l=>`<li>${l}</li>`).join(''):`<li>${t.logNone}</li>`}</ul>
+ <label class="f">${t.voteLog(skip)}</label><ul class="log">${Object.keys(S.votes).map(k=>{const j=S.votes[k];return `<li>${esc(name(+k))} \u2192 ${j<0?t.skip:esc(name(j))}</li>`}).join('')}</ul>
+ <div class="row" style="margin-top:18px"><button class="btn main" data-a="again">${t.again}</button><button class="btn" data-a="back">${t.back}</button></div>`;
 }
 
+/* ---------- Events ---------- */
 const GUARD=['see','yes','no','ndone','decide'];
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const a=b.dataset.a,v=+b.dataset.v,i=S.ni;
- if(GUARD.includes(a)&&Date.now()-lastR<600)return;
+ if(GUARD.indexOf(a)>=0&&Date.now()-lastR<600)return;
  if(a!=='rsth')flash='';
  switch(a){
+  case 'lang':S.lang=S.lang==='ja'?'en':'ja';ls.set('onw-lang',S.lang);paintStatic();break;
   case 'n':S.n=Math.min(8,Math.max(3,S.n+v));S.counts=preset(S.n);break;
   case 'c':S.counts[b.dataset.r]=Math.max(0,(S.counts[b.dataset.r]||0)+v);break;
   case 'preset':S.counts=preset(S.n);break;
-  case 'addw':{const w=$('#cw').value.trim();if(w&&!S.custom.includes(w)){S.custom.push(w);saveSetup()}break}
-  case 'delw':S.custom.splice(v,1);saveSetup();break;
-  case 'rsth':ls.set('onw-hist',[]);flash='リセットしました';break;
+  case 'addw':{const w=$('#cw').value.trim();if(w&&myCustom().indexOf(w)<0){myCustom().push(w);saveSetup()}break}
+  case 'delw':myCustom().splice(v,1);saveSetup();break;
+  case 'rsth':ls.set('onw-hist-'+S.lang,[]);flash=L().rsdone;break;
   case 'start':case 'again':startGame();break;
   case 'see':S.ns='confirm';break;
   case 'no':S.ns='pass';break;
@@ -415,15 +483,15 @@ document.addEventListener('click',e=>{
   case 'dummy':S.act[i]={d:v};break;
   case 'ndone':S.ni++;S.ns='pass';if(S.ni>=S.n)finishNight();window.scrollTo(0,0);break;
   case 'run':unlockAudio();setTimer(!S.run);break;
-  case 'quit':S.quit=true;break;
-  case 'quitno':S.quit=false;break;
-  case 'quityes':setTimer(false);S.quit=false;S.phase='setup';break;
   case 'plus':if(S.run){S.endAt+=60000;S.left+=60}else S.left+=60;ls.set('onw-game',S);break;
   case 'tovote':setTimer(false);S.phase='vote';S.votes={};window.scrollTo(0,0);break;
   case 'pv':S.votes[+b.dataset.i]=v;break;
   case 'decide':S.phase='result';window.scrollTo(0,0);break;
   case 'backday':S.phase='day';break;
   case 'back':S.phase='setup';break;
+  case 'quit':S.quit=true;break;
+  case 'quitno':S.quit=false;break;
+  case 'quityes':setTimer(false);S.quit=false;S.phase='setup';break;
   default:return;
  }
  render();
@@ -432,20 +500,24 @@ document.addEventListener('change',e=>{
  if(e.target.id==='mins')S.mins=+e.target.value;
  if(e.target.id==='diff')S.diff=e.target.value;
 });
-document.addEventListener('keydown',e=>{if(e.target.id==='cw'&&e.key==='Enter'){e.preventDefault();$('[data-a=addw]')?.click()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='cw'&&e.key==='Enter'){e.preventDefault();const b=$('[data-a=addw]');if(b)b.click()}});
 
-$('#roleHelp').innerHTML=ORDER.map(r=>`<div class="rl">${ico(r)}<div><b>${R[r].n}</b>（${TEAM[R[r].t]}）<small>${R[r].d}</small></div><span></span></div>`).join('');
-
+/* ---------- Boot ---------- */
 function start(d){
- const saved=ls.get('onw-game',null);
- S=d&&d.phase&&d.kw!==undefined?d:saved&&saved.phase&&saved.kw!==undefined?saved:defaults();
- if(!S.custom)S.custom=[];if(!S.diff)S.diff='mix';S.quit=false;
+ const saved=ls.get('onw-game',null),ok=x=>x&&x.phase&&x.kw!==undefined&&x.lang;
+ const base=defaults();
+ S=ok(d)?d:ok(saved)?saved:base;
+ S.lang=ls.get('onw-lang',null)||S.lang||base.lang;
+ if(!S.custom||Array.isArray(S.custom))S.custom=base.custom;
+ if(['mix','s','b'].indexOf(S.diff)<0)S.diff=base.diff;
+ S.quit=false;
  if(S.phase==='day'&&S.run){clearInterval(tick);tick=setInterval(step,250);step()}
- render();
+ paintStatic();render();
 }
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 })();
 </script>
 </body>
